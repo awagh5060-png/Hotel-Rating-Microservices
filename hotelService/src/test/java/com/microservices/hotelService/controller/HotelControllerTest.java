@@ -34,7 +34,8 @@ class HotelControllerTest {
     @Test
     void createReturns201AndIgnoresClientSuppliedId() throws Exception {
         String first = mvc.perform(post("/hotel").with(admin).contentType(MediaType.APPLICATION_JSON).content(BODY))
-                .andExpect(status().isCreated()).andExpect(header().exists("Location"))
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location", org.hamcrest.Matchers.startsWith("/hotel/")))
                 .andReturn().getResponse().getContentAsString();
         String id = first.replaceAll(".*\"hotel_id\":(\\d+).*", "$1");
 
@@ -80,6 +81,21 @@ class HotelControllerTest {
         mvc.perform(get("/hotel")).andExpect(status().isUnauthorized()).andExpect(jsonPath("$.success").value(false));
         mvc.perform(post("/hotel").with(user).contentType(MediaType.APPLICATION_JSON).content(BODY))
                 .andExpect(status().isForbidden()).andExpect(jsonPath("$.success").value(false));
+    }
+
+    @Test
+    void badParametersAreNamed() throws Exception {
+        mvc.perform(get("/hotel?size=1000").with(user))
+                .andExpect(jsonPath("$.fieldErrors.size").exists());
+        mvc.perform(get("/hotel?page=100000000").with(user))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.fieldErrors.page").exists());
+        mvc.perform(get("/hotel/abc").with(user))
+                .andExpect(jsonPath("$.message").value("Invalid value for 'id'"));
+    }
+
+    @Test
+    void readOnlyUserMayUseHead() throws Exception {
+        mvc.perform(head("/hotel").with(user)).andExpect(status().isOk());
     }
 
     @Test

@@ -10,7 +10,7 @@ import jakarta.validation.constraints.Min;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import java.net.URI;
 
 @RestController
 @RequestMapping("/user")
@@ -24,7 +24,7 @@ public class UserController {
 
     @GetMapping
     public PageResponse<UserResponse> getAllUsers(
-            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "0") @Min(0) @Max(1_000_000) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         return userServices.getAllUsers(page, size);
     }
@@ -37,8 +37,7 @@ public class UserController {
     @PostMapping
     public ResponseEntity<UserResponse> createUser(@Valid @RequestBody UserRequest request) {
         UserResponse created = userServices.saveUser(request);
-        return ResponseEntity.created(ServletUriComponentsBuilder.fromCurrentRequest()
-                .path("/{id}").build(created.user_id())).body(created);
+        return ResponseEntity.created(URI.create("/user/" + created.user_id())).body(created);
     }
 
     @PutMapping("/{id}")

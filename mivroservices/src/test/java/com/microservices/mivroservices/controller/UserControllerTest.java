@@ -52,7 +52,9 @@ class UserControllerTest {
                 .andReturn().getResponse().getContentAsString();
         String id = body.replaceAll(".*\"user_id\":(\\d+).*", "$1");
 
-        mvc.perform(get("/user").with(admin)).andExpect(jsonPath("$.totalElements").value(1));
+        mvc.perform(get("/user").with(admin)).andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].rating").doesNotExist())
+                .andExpect(jsonPath("$.content[0].ratingsAvailable").doesNotExist());
         mvc.perform(put("/user/" + id).with(admin).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"user_name\":\"Asha K\",\"user_email\":\"asha@example.com\"}"))
                 .andExpect(jsonPath("$.user_name").value("Asha K"));

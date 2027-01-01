@@ -45,7 +45,7 @@ Creating returns `201` with a `Location` header. Errors always have this shape:
  "message":"Validation failed","path":"/user","fieldErrors":{"user_email":"..."}}
 ```
 
-`GET /user/{id}` still answers when other services are down: a rating has `"hotel": null` if the hotel
+`GET /user/{id}` is the only user call that includes ratings. It still answers when other services are down: a rating has `"hotel": null` if the hotel
 cannot be loaded, and the user has `"ratingsAvailable": false` if ratings cannot be loaded.
 
 ## API docs and tracing

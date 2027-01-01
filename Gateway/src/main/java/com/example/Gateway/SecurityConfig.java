@@ -51,6 +51,7 @@ public class SecurityConfig {
                 .authorizeExchange(a -> a
                         .pathMatchers("/auth/login", "/actuator/health/**").permitAll()
                         .pathMatchers(HttpMethod.GET, "/**").authenticated()
+                        .pathMatchers(HttpMethod.HEAD, "/**").authenticated()
                         .anyExchange().hasRole("ADMIN"))
                 // Errors are re-thrown so they are rendered by ApiErrorAttributes like every other error.
                 .exceptionHandling(e -> e

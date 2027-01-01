@@ -11,7 +11,7 @@ import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import java.net.URI;
 
 import java.util.List;
 
@@ -28,13 +28,12 @@ public class Hotelcontroller {
     @PostMapping
     public ResponseEntity<HotelResponse> createHotel(@Valid @RequestBody HotelRequest request) {
         HotelResponse created = hotelService.createHotel(request);
-        return ResponseEntity.created(ServletUriComponentsBuilder.fromCurrentRequest()
-                .path("/{id}").build(created.hotel_id())).body(created);
+        return ResponseEntity.created(URI.create("/hotel/" + created.hotel_id())).body(created);
     }
 
     @GetMapping
     public PageResponse<HotelResponse> getAllHotels(
-            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "0") @Min(0) @Max(1_000_000) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         return hotelService.getAllHotels(page, size);
     }

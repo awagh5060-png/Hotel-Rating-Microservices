@@ -10,7 +10,7 @@ import jakarta.validation.constraints.Min;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import java.net.URI;
 
 import java.util.List;
 
@@ -27,13 +27,12 @@ public class RatingController {
     @PostMapping
     public ResponseEntity<RatingResponse> addRating(@Valid @RequestBody RatingRequest request) {
         RatingResponse created = ratingService.createRating(request);
-        return ResponseEntity.created(ServletUriComponentsBuilder.fromCurrentRequest()
-                .path("/{id}").build(created.ratingId())).body(created);
+        return ResponseEntity.created(URI.create("/rating/" + created.ratingId())).body(created);
     }
 
     @GetMapping
     public PageResponse<RatingResponse> getAllRatings(
-            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "0") @Min(0) @Max(1_000_000) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         return ratingService.getAllRatings(page, size);
     }
